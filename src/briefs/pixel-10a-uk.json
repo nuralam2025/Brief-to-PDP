@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "briefId": "GBR-PIX10A-2026-001",
+    "date": "March 2026",
+    "status": "APPROVED_FOR_PIPELINE",
+    "version": "1.0.0",
+    "market": "UK",
+    "locale": "en-GB",
+    "channel": "Web PDP Hero Banner",
+    "launchQuarter": "Q2 2026"
+  },
+  "product": {
+    "name": "Google Pixel 10a",
+    "tagline": "The real deal.",
+    "priceFrom": "£499",
+    "currency": "GBP",
+    "colors": [
+      { "name": "Obsidian", "hex": "#1A1A1A" },
+      { "name": "Fog",      "hex": "#C8C8C8" },
+      { "name": "Lavender", "hex": "#C3B1E1" },
+      { "name": "Berry",    "hex": "#7B2D42" }
+    ],
+    "keySpecs": [
+      { "label": "Display",  "value": "6.3\" Actua" },
+      { "label": "Chip",     "value": "Tensor G4" },
+      { "label": "RAM",      "value": "8 GB RAM" },
+      { "label": "Rating",   "value": "IP68" },
+      { "label": "Network",  "value": "5G" }
+    ]
+  },
+  "campaign": {
+    "objectives": [
+      {
+        "id": "obj-01",
+        "title": "Drive pre-orders",
+        "description": "For UK launch via Google Store PDP"
+      },
+      {
+        "id": "obj-02",
+        "title": "Communicate value",
+        "description": "Premium specs at accessible price from £499"
+      },
+      {
+        "id": "obj-03",
+        "title": "Hero the battery",
+        "description": "30+ hrs all-day battery as lead differentiator"
+      }
+    ],
+    "keyMessage": "All-day battery. Built to last. The real deal — from £499.",
+    "tone": "Confident, accessible, grounded. No hyperbole. Real life, real value."
+  },
+  "targetAudience": {
+    "primary": {
+      "segment": "Value-conscious tech buyers",
+      "demographics": "25–45, UK. Android-loyal or iOS switchers.",
+      "priorities": ["battery life", "durability", "price"]
+    },
+    "secondary": {
+      "segment": "Sustainability-aware consumers",
+      "hook": "Attracted by recycled materials story.",
+      "note": "Eco credentials resonate."
+    }
+  },
+  "featureHierarchy": [
+    {
+      "rank": 1,
+      "title": "Battery & Longevity",
+      "detail": "30+ hrs / 120 hrs Extreme Saver. 7 yrs updates."
+    },
+    {
+      "rank": 2,
+      "title": "Camera Intelligence",
+      "detail": "Best Take, Camera Coach, Add Me, Magic Editor — Gemini-powered."
+    },
+    {
+      "rank": 3,
+      "title": "Gemini AI Built-in",
+      "detail": "Live video, Circle to Search, cross-app assistance."
+    },
+    {
+      "rank": 4,
+      "title": "Design & Durability",
+      "detail": "IP68, Gorilla Glass 7i. Flat profile, 4 colours. No wobble."
+    },
+    {
+      "rank": 5,
+      "title": "Price & Value",
+      "detail": "From £499. Most recycled A-series. Unlocked, 5G."
+    }
+  ],
+  "copy": {
+    "headline": {
+      "text": "All-day battery. Built to last.",
+      "constraints": {
+        "maxWords": 8,
+        "leadWith": "emotional benefit (not spec)",
+        "avoid": ["best", "fastest", "world's"]
+      },
+      "approvedExample": "The real deal. All day."
+    },
+    "subheadline": {
+      "text": "30+ hours of battery. The real deal — from £499.",
+      "constraints": {
+        "maxWords": 15,
+        "mustMention": "30+ hrs battery OR £499 price"
+      }
+    },
+    "bodyCopy": {
+      "text": "Powered by Tensor G4 with Gemini AI built in. Seven years of updates, IP68 protection, and four colours from £499.",
+      "constraints": {
+        "maxSentences": 2,
+        "reinforce": ["battery", "longevity", "AI features"],
+        "style": "Plain English. No jargon."
+      }
+    },
+    "cta": {
+      "primary": {
+        "text": "Pre-order Now →",
+        "url": "https://store.google.com/gb/product/pixel_10a"
+      }
+    }
+  },
+  "legal": {
+    "rules": [
+      { "type": "forbidden",   "rule": "No superlatives — avoid 'best', 'fastest', 'only'" },
+      { "type": "required",    "rule": "Must include: 'Subject to availability.'" },
+      { "type": "permitted",   "rule": "Battery claim: '30+ hours' permitted (tested data)" },
+      { "type": "forbidden",   "rule": "No competitor brand mentions anywhere in asset" }
+    ],
+    "requiredDisclaimer": "Subject to availability."
+  },
+  "channel": {
+    "outputFormat": "HTML/CSS — browser rendered",
+    "deliverableFile": "Downloadable .html file",
+    "dimensions": { "width": 1440, "height": 600, "unit": "px" },
+    "aspectRatio": "16:6.67",
+    "primaryChannel": "Google Store UK — PDP Hero Banner",
+    "deliveryTargets": ["PDP (primary)", "CMS", "DAM", "HTML export"],
+    "responsive": "Desktop only (v1 prototype)"
+  },
+  "brand": {
+    "colours": {
+      "googleBlue":   "#4285F4",
+      "nearBlack":    "#202124",
+      "white":        "#FFFFFF",
+      "googleGreen":  "#34A853",
+      "googleYellow": "#FBBC04"
+    },
+    "typography": {
+      "displayHeadline": "Google Sans Display Bold — or DM Sans Bold (fallback)",
+      "bodyText":        "Google Sans Text Regular — or Nunito (fallback)",
+      "legalFinePrint":  "Google Sans Text Regular, 9px, #5F6368",
+      "ctaButton":       "Google Sans Bold, 16px, White on #4285F4"
+    },
+    "layout": {
+      "principle": "Generous white space — minimum 48px margins",
+      "heroStructure": "Left text, right device"
+    }
+  },
+  "imageBrief": {
+    "stage": "04 — Asset Curation",
+    "primaryQuery":   "Google Pixel smartphone flat lay minimalist white background",
+    "secondaryQuery":  "person using smartphone outdoors natural light lifestyle",
+    "fallbackQuery":   "mobile phone technology premium dark background",
+    "style": "Clean, premium, lifestyle. No stock-photo clichés."
+  }
+}

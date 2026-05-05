@@ -1,0 +1,173 @@
+name: CD — Deploy PDP Asset
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Deployment target
+        required: true
+        default: staging
+        type: choice
+        options: [staging, production]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ── Build the final asset ───────────────────────────────────────────────────
+  build:
+    name: Production Build
+    runs-on: ubuntu-latest
+    outputs:
+      artifact-name: ${{ steps.meta.outputs.artifact-name }}
+      brief-id: ${{ steps.meta.outputs.brief-id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate brief before production build
+        run: node scripts/validate-brief.js
+
+      - name: Run full test suite
+        run: npm test
+
+      - name: Build PDP Hero Banner
+        run: npm run build
+
+      - name: Validate built output
+        run: npm run lint:html
+
+      - name: Set build metadata
+        id: meta
+        run: |
+          BRIEF_ID=$(node -e "const b=require('./src/briefs/pixel-10a-uk.json'); console.log(b.meta.briefId)")
+          ARTIFACT="pdp-hero-banner-production-${GITHUB_SHA::8}"
+          echo "artifact-name=${ARTIFACT}" >> "$GITHUB_OUTPUT"
+          echo "brief-id=${BRIEF_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.artifact-name }}
+          path: dist/
+          retention-days: 90
+
+  # ── Deploy to staging ───────────────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: staging
+      url: https://staging.example.com/pdp/pixel-10a
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: dist/
+
+      - name: Deploy to staging
+        run: |
+          echo "Deploying ${{ needs.build.outputs.artifact-name }} to staging…"
+          echo "Brief ID: ${{ needs.build.outputs.brief-id }}"
+          echo "Asset: $(ls dist/)"
+          # Replace with real deploy command, e.g.:
+          # aws s3 cp dist/ s3://bucket/staging/ --recursive
+          # curl -X POST $STAGING_WEBHOOK_URL ...
+
+      - name: Post deployment summary
+        run: |
+          echo "## Staging Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Brief ID | \`${{ needs.build.outputs.brief-id }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Commit | \`${GITHUB_SHA::8}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Environment | Staging |" >> $GITHUB_STEP_SUMMARY
+
+  # ── Smoke test staging ──────────────────────────────────────────────────────
+  smoke-test-staging:
+    name: Smoke Test — Staging
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download staged artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: dist/
+        env:
+          artifact-name: ${{ needs.build.outputs.artifact-name }}
+
+      - name: Smoke test — file exists and has content
+        run: |
+          FILE="dist/pixel-10a-hero-banner.html"
+          if [ ! -f "$FILE" ]; then echo "✖ Build output missing"; exit 1; fi
+          SIZE=$(wc -c < "$FILE")
+          if [ "$SIZE" -lt 10000 ]; then echo "✖ Output too small (${SIZE} bytes)"; exit 1; fi
+          echo "✔ Smoke test passed — ${SIZE} bytes"
+
+      - name: Check for required legal text
+        run: |
+          if ! grep -qi "subject to availability" dist/pixel-10a-hero-banner.html; then
+            echo "✖ Legal disclaimer missing from built output"
+            exit 1
+          fi
+          echo "✔ Legal disclaimer present"
+
+      - name: Check for CTA link
+        run: |
+          if ! grep -q "store.google.com/gb/product/pixel_10a" dist/pixel-10a-hero-banner.html; then
+            echo "✖ CTA URL missing from built output"
+            exit 1
+          fi
+          echo "✔ CTA URL present"
+
+  # ── Deploy to production ────────────────────────────────────────────────────
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [build, smoke-test-staging]
+    environment:
+      name: production
+      url: https://store.google.com/gb/product/pixel_10a
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: dist/
+
+      - name: Deploy to production
+        run: |
+          echo "Deploying ${{ needs.build.outputs.artifact-name }} to production (Google Store PDP)…"
+          echo "Brief ID: ${{ needs.build.outputs.brief-id }}"
+          # Replace with real production deploy:
+          # aws s3 cp dist/ s3://bucket/production/ --recursive
+          # Trigger CMS/DAM ingestion webhook
+
+      - name: Production deployment summary
+        run: |
+          echo "## Production Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Brief ID | \`${{ needs.build.outputs.brief-id }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Commit | \`${GITHUB_SHA::8}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Status | ✅ Live |" >> $GITHUB_STEP_SUMMARY
