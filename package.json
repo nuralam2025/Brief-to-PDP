@@ -1,0 +1,45 @@
+{
+  "name": "brief-to-pdp",
+  "version": "1.0.0",
+  "description": "AI Marketing Pipeline — Campaign brief to PDP Hero Banner asset generator",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "validate": "node scripts/validate-brief.js",
+    "lint:html": "html-validate dist/*.html",
+    "lint:css": "stylelint src/styles/**/*.css",
+    "lint:js": "eslint scripts/ tests/",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:js",
+    "test": "node --test tests/",
+    "test:compliance": "node --test tests/compliance.test.js",
+    "test:html": "node --test tests/html.test.js",
+    "prebuild": "npm run validate",
+    "ci": "npm run lint && npm run test && npm run build",
+    "clean": "rm -rf dist/*"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "html-validate": "^9.0.0",
+    "stylelint": "^16.0.0",
+    "stylelint-config-standard": "^36.0.0"
+  },
+  "eslintConfig": {
+    "env": {
+      "node": true,
+      "es2022": true
+    },
+    "parserOptions": {
+      "ecmaVersion": 2022,
+      "sourceType": "module"
+    },
+    "rules": {
+      "no-unused-vars": "error",
+      "no-console": "off",
+      "prefer-const": "error"
+    }
+  }
+}

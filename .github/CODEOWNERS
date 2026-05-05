@@ -1,0 +1,7 @@
+# CODEOWNERS — Brief-to-PDP pipeline
+# All changes require review from the marketing-tech team.
+
+*                          @nuralam2025
+/src/briefs/               @nuralam2025
+/.github/workflows/        @nuralam2025
+/tests/                    @nuralam2025
